@@ -224,7 +224,7 @@ function ocorre(t,d){
   if(!t.repete)return d<=fimDe(t);
   if(t.dataFim>t.data&&d>t.dataFim)return false;
   const w=dt(d).getDay(),n=difDias(t.data,d);
-  if(t.repete==="dia")return true;if(t.repete==="uteis")return w>0&&w<6;
+  if(t.repete==="dia")return true;if(t.repete==="dois")return n%2===0;if(t.repete==="uteis")return w>0&&w<6;
   if(t.repete==="semana")return n%7===0;if(t.repete==="quinzena")return n%14===0;
   const x=dt(d),ult=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();
   return x.getDate()===Math.min(dt(t.data).getDate(),ult);
@@ -233,7 +233,7 @@ const feito=(t,d)=>t.repete?(t.feitoEm||[]).includes(d):!!t.feito;
 function proxima(t){let d=t.data>hoje()?t.data:hoje();for(let i=0;i<400;i++,d=soma(d,1))if(ocorre(t,d)&&!feito(t,d))return d;return""}
 const acabou=t=>t.repete?!proxima(t):!!t.feito;
 const atrasada=t=>!!t.data&&!t.repete&&!t.feito&&fimDe(t)<hoje();
-const REP={"":"Não repete",dia:"Todo dia",uteis:"Dias úteis",semana:"Toda semana",quinzena:"A cada 2 semanas",mes:"Todo mês"};
+const REP={"":"Não repete",dia:"Todo dia",dois:"De 2 em 2 dias",uteis:"Dias úteis",semana:"Toda semana",quinzena:"A cada 2 semanas",mes:"Todo mês"};
 const quando=t=>{if(!t.data)return"Sem data";if(t.repete){const p=proxima(t);return REP[t.repete]+(p?", próxima "+curta(p).toLowerCase():"")}return vao(t)?`${curta(t.data)} até ${curta(t.dataFim).toLowerCase()}`:curta(t.data)};
 
 /* números */
