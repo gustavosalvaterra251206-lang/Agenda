@@ -195,6 +195,7 @@ dialog form{display:flex;flex-direction:column;min-height:0}
 .abs{display:flex;gap:26px;border-bottom:1px solid var(--li);margin:6px 0 6px}.abs button{padding:11px 2px;font-size:16px;font-weight:500;color:var(--t2);border-bottom:3px solid transparent;margin-bottom:-1px}.abs button[aria-pressed=true]{color:var(--t);border-color:var(--at)}.abs span{font-size:12px;background:var(--chip);color:var(--t2);border-radius:9px;padding:2px 7px;margin-left:4px}
 .bcn{display:flex;gap:8px}.bcn input{flex:1}.bcn .bt{height:46px;border-radius:23px}.cp>label{font-weight:500;color:var(--t2)}
 .cnl{display:flex;align-items:center;gap:12px;padding:7px 0}.cnl .av{width:40px;height:40px;font-size:16px}.cnl .tx{flex:1;min-width:0}.cnl b{display:block;font-weight:500;font-size:15px;overflow-wrap:anywhere}.cnl small{color:var(--t2);font-size:13px}#cqr:empty{display:none}.erq{color:var(--er)}
+.vc .rod .bt.sim{background:#16833b;color:#fff}.vc .rod .bt.sim:hover{background:#126b30}.dbl .capa{opacity:.6}
 </style>
 </head>
 <body>
@@ -299,7 +300,7 @@ function atualizarFormato(){
 }
 
 /* tela */
-const ui={aba:"inicio",canal:"",seg:segunda(hoje()),dia:hoje(),busca:"",fw:"",filtro:"abertas",ord:"v48",vcanal:"",apto:"",qcanal:"",qper:"",qdub:"",mini:false,gaveta:false};
+const ui={aba:"inicio",canal:"",seg:segunda(hoje()),dia:hoje(),busca:"",fw:"",filtro:"abertas",ord:"v48",vcanal:"",apto:"",qcanal:"",qper:"",qdub:"",vdub:"",mini:false,gaveta:false};
 const works=()=>Object.values(S.trabalhos).sort((a,b)=>a.ordem-b.ordem);
 const itens=()=>Object.values(S.itens);
 const canalDe=t=>S.trabalhos[t.trabalho]?.canais?.find(c=>c.id===t.canal);
@@ -354,7 +355,7 @@ function telaInicio(){
 const FIL={abertas:["Para fazer",t=>!acabou(t)],hoje:["Hoje",t=>ocorre(t,hoje())&&!feito(t,hoje())],semana:["Próximos 7 dias",t=>!acabou(t)&&[...Array(7)].some((_,i)=>ocorre(t,soma(hoje(),i)))],atrasadas:["Atrasadas",atrasada],semdata:["Sem data",t=>!t.data&&!t.feito],video:["Com vídeo",t=>!acabou(t)&&!!videoDe(t)],feitas:["Concluídas",acabou]};
 function filtrar(l){const f=ui.filtro.startsWith("e:")?t=>!acabou(t)&&t.etapa===ui.filtro.slice(2):(FIL[ui.filtro]||FIL.abertas)[1];return l.filter(f).sort(ordem)}
 const chipsTarefa=(w,ks)=>`<div class="chips">${ks.map(k=>chip("filtro",k,ui.filtro===k,FIL[k][0])).join("")}${TIPO[w.tipo].et.map(e=>chip("filtro","e:"+e,ui.filtro==="e:"+e,e)).join("")}</div>`;
-const doNome=n=>Object.values(S.videos).filter(v=>limpo(v.canal)===limpo(n));
+const doNome=n=>Object.values(S.videos).filter(v=>!v.dublado&&limpo(v.canal)===limpo(n));
 const emAlta=nomes=>{const l=nomes.flatMap(doNome).sort((a,b)=>(numeros(b).v48??-1)-(numeros(a).v48??-1)).slice(0,4);return l.length?`<section><div class="cab"><h2>Vídeos deste canal para dublar</h2><button class="bt" data-a="ir" data-v="tendencias">Ver todos</button></div><div class="grade">${l.map(v=>cartaoVideo(v)).join("")}</div></section>`:""};
 /* desenho de cada área: linhas de ação, onda de áudio, prédios, dias do mês e subida */
 const DES={
@@ -411,18 +412,18 @@ const medido=ms=>{const d=new Date(ms);return curta(iso(d)).toLowerCase()+" às 
 const logoNome=n=>{const l=limpo(n);for(const w of works()){const c=w.canais?.find(c=>limpo(c.nome)===l);if(c)return{...c,cor:w.cor};if(w.logo&&limpo(w.nome).replace(/^canal /,"")===l.replace(/^canal /,""))return w}const x=S.config.canais?.lista?.find(c=>limpo(c.nome)===l);return{nome:n||"?",cor:"#6b7080",...(x?{logo:x.logo}:{})}};
 function cartaoVideo(v,pos=0){
   const y=ytId(v.link),l=urlOk(v.link),n=numeros(v);
-  return`<article class="vc" style="--c:#6b7080" data-a="abrirvideo" data-id="${v.id}">${y?`<div class="capa">${avatar(logoNome(v.canal))}<img alt="" src="${capaYt(y)}" loading="lazy">${pos?`<span class="pos p${pos}">${pos}º</span>`:""}${l?`<a class="play" href="${esc(l)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vídeo" title="Abrir vídeo">${ic("play")}</a>`:""}</div>`:""}
-  <div class="bx">${avatar(logoNome(v.canal))}<div class="tx"><button class="tit" data-a="abrirvideo" data-id="${v.id}">${pos&&!y?pos+"º ":""}${esc(v.titulo)}</button><div class="meta">${esc(v.canal||"Canal não informado")}</div>${n.post?`<div class="meta pt">Postado ${haQuanto(n.post)}</div>`:""}<div class="meta">Números de ${medido(n.quando)}</div>${seloDub(y,n.m)}</div></div>
+  return`<article class="vc${v.dublado?" dbl":""}" style="--c:#6b7080" data-a="abrirvideo" data-id="${v.id}">${y?`<div class="capa">${avatar(logoNome(v.canal))}<img alt="" src="${capaYt(y)}" loading="lazy">${pos?`<span class="pos p${pos}">${pos}º</span>`:""}${l?`<a class="play" href="${esc(l)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vídeo" title="Abrir vídeo">${ic("play")}</a>`:""}${v.dur?`<span class="selo">${durTxt(v.dur)}</span>`:""}</div>`:""}
+  <div class="bx">${avatar(logoNome(v.canal))}<div class="tx"><button class="tit" data-a="abrirvideo" data-id="${v.id}">${pos&&!y?pos+"º ":""}${esc(v.titulo)}</button><div class="meta">${esc(v.canal||"Canal não informado")}</div>${n.post?`<div class="meta pt">Postado ${haQuanto(n.post)}</div>`:""}<div class="meta">Números de ${medido(n.quando)}</div>${v.dublado?`<span class="eti dub">Dublado ${curta(iso(new Date(v.dublado))).toLowerCase()}</span>`:""}</div></div>
   ${quadroNums(n,pos?ui.ord:"")}
-  <div class="rod"><button class="bt" data-a="virar" data-id="${v.id}">${ic("mais")}Criar tarefa</button><button class="bt" data-a="abrirvideo" data-id="${v.id}">Editar</button></div></article>`;
+  <div class="rod">${v.dublado?`<button class="bt" data-a="dublei" data-id="${v.id}">Voltar para dublar</button>`:`<button class="bt sim" data-a="dublei" data-id="${v.id}">${ic("ok")}Já dublado</button><button class="bt" data-a="virar" data-id="${v.id}">${ic("mais")}Criar tarefa</button>`}<button class="bt" data-a="abrirvideo" data-id="${v.id}">Editar</button></div></article>`;
 }
 function telaVideos(){
-  const tds=Object.values(S.videos),cs=[...new Set(tds.map(v=>v.canal).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(ui.vcanal&&!cs.includes(ui.vcanal))ui.vcanal="";
+  const tudo=Object.values(S.videos),nd=tudo.filter(v=>v.dublado).length,tds=tudo.filter(v=>!!v.dublado===!!ui.vdub),fila=tudo.filter(v=>!v.dublado),seg=fila.reduce((t,v)=>t+(v.dur||0),0),cs=[...new Set(tds.map(v=>v.canal).filter(Boolean))].sort((a,b)=>a.localeCompare(b));if(ui.vcanal&&!cs.includes(ui.vcanal))ui.vcanal="";
   const l=tds.filter(v=>!ui.vcanal||v.canal===ui.vcanal).map(v=>[v,ui.ord==="criado"?v.criado:numeros(v)[ui.ord]??-1]).sort((a,b)=>b[1]-a[1]||b[0].criado-a[0].criado).map(x=>x[0]);
-  return topo("dublagem",`<div class="perfil"><div><h1>Vídeos para dublar</h1><p>${tds.length?plural(tds.length,"vídeo na lista","vídeos na lista"):"A lista dos vídeos que você escolheu dublar"}</p><div class="acoes"><button class="bt" data-a="novovideo">${ic("mais")}Adicionar vídeo</button></div></div></div>`)+`
+  return topo("dublagem",`<div class="perfil"><div><h1>Vídeos para dublar</h1><p>${fila.length?plural(fila.length,"vídeo para dublar","vídeos para dublar")+(seg?`, ${durLonga(seg)} no total`:""):"A lista dos vídeos que você escolheu dublar"}</p><div class="acoes"><button class="bt" data-a="novovideo">${ic("mais")}Adicionar vídeo</button></div></div></div>`)+`<div class="abs">${[["","Para dublar",tudo.length-nd],["1","Já dublados",nd]].map(([k,r,n])=>`<button data-a="vdub" data-v="${k}" aria-pressed="${ui.vdub===k}">${r} <span>${n}</span></button>`).join("")}</div>
   <div class="chips">${Object.entries(ORD).map(([k,[r]])=>chip("ord",k,ui.ord===k,r)).join("")}</div>
   ${cs.length>1?`<div class="chips" style="position:static;padding-top:0">${chip("vcanal","",!ui.vcanal,"Todos os canais")}${cs.map(c=>chip("vcanal",c,ui.vcanal===c,c,avatar(logoNome(c)))).join("")}</div>`:""}
-  ${l.length?`<div class="grade">${l.map((v,i)=>cartaoVideo(v,ui.ord!=="criado"&&numeros(v)[ui.ord]!=null?i+1:0)).join("")}</div>`:vazio("Cole o link de um vídeo e coloque as views para começar a comparar.",`<button class="bt" data-a="novovideo">${ic("mais")}Adicionar vídeo</button>`)}`;
+  ${l.length?`<div class="grade">${l.map((v,i)=>cartaoVideo(v,!v.dublado&&ui.ord!=="criado"&&numeros(v)[ui.ord]!=null?i+1:0)).join("")}</div>`:ui.vdub?vazio("Nenhum vídeo dublado ainda. Quando terminar um, clique em Já dublado."):vazio("Cole o link de um vídeo e coloque as views para começar a comparar.",`<button class="bt" data-a="novovideo">${ic("mais")}Adicionar vídeo</button>`)}`;
 }
 function limpo(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
 function telaBusca(){
@@ -466,7 +467,7 @@ document.addEventListener("click",e=>{
   const{a,id,v,d,c}=b.dataset,w=S.trabalhos[ui.aba];
   if(a==="ir"||a==="canal"){if(a==="ir")ui.aba=v;ui.canal=a==="canal"?v:c||"";ui.busca="";ui.gaveta=false;ui.filtro="abertas";desenhar();scrollTo(0,0)}
   else if(a==="menu"){if(innerWidth<=760)ui.gaveta=!ui.gaveta;else{ui.mini=!ui.mini;guardar("agenda.mini",ui.mini?"1":"")}desenhar()}
-  else if(["fw","filtro","ord","vcanal","apto","qcanal","qper","qdub"].includes(a)){ui[a]=v;desenhar()}
+  else if(["fw","filtro","ord","vcanal","apto","qcanal","qper","qdub","vdub"].includes(a)){ui[a]=v;desenhar()}
   else if(a==="sem"){ui.dia=soma(ui.dia,+v);ui.seg=innerWidth<=760?segunda(ui.dia):soma(ui.seg,+v);desenhar();$(`[data-a=sem][data-v="${v}"]`)?.focus({preventScroll:true})}
   else if(a==="hoje"){ui.dia=hoje();ui.seg=segunda(ui.dia);desenhar()}
   else if(a==="irdata"){const i=$(".irpara");i.value=ui.dia;try{i.showPicker()}catch{i.focus()}}
@@ -481,12 +482,13 @@ document.addEventListener("click",e=>{
   else if(a==="limpar"){ui.busca="";desenhar()}
   else if(a==="novovideo")editarVideo();
   else if(a==="abrirvideo")editarVideo(S.videos[id]);
+  else if(a==="dublei"){const x=S.videos[id],antes=x.dublado||null;patch("videos",id,{dublado:antes?null:Date.now()});toast(antes?"Voltou para a lista para dublar":"Foi para Já dublados",()=>patch("videos",id,{dublado:antes}))}
   else if(a==="virar"){const x=S.videos[id],l=limpo(x.canal);let t=(works().find(q=>q.tipo==="canal"&&limpo(q.nome).replace(/^canal /,"")===l.replace(/^canal /,""))||works().find(q=>q.tipo==="dublagem")||works()[0]).id,cn="";for(const q of works()){const m=q.canais?.find(m=>limpo(m.nome)===l);if(m){t=q.id;cn=m.id}}editar(base({titulo:x.titulo,links:x.link?[{u:x.link}]:[],trabalho:t,canal:cn}),true)}
   else if(a==="chave")editarChave();
   else if(a==="medir")medirTudo(true);
   else if(a==="canaisq")editarCanaisQ();
   else if(a==="dub"){const d=S.config.dub||{id:"dub",sim:[],nao:[]},era=estadoDub(id,acharMedida(id))==="sim",tira=l=>(l||[]).filter(x=>x!==id);put("config",{id:"dub",sim:era?tira(d.sim):[...tira(d.sim),id],nao:era?[...tira(d.nao),id]:tira(d.nao)})}
-  else if(a==="paraTend"){const m=acharMedida(id);if(m){const c=canalDaMedida(id),g1=ganho(m,60),g2=ganho(m,2880);put("videos",{id:novoId(),link:"https://www.youtube.com/watch?v="+id,titulo:m.t,canal:c,v60:g1?.n??null,v48:g2?.n??null,e60:g1&&!g1.ok?g1.base:0,e48:g2&&!g2.ok?g2.base:0,total:m.c,notas:"",criado:Date.now(),medido:Date.now(),post:m.p});toast("Adicionado em Vídeos para dublar")}}
+  else if(a==="paraTend"){const m=acharMedida(id);if(m){const c=canalDaMedida(id),g1=ganho(m,60),g2=ganho(m,2880);put("videos",{id:novoId(),link:"https://www.youtube.com/watch?v="+id,titulo:m.t,canal:c,dur:m.s??null,v60:g1?.n??null,v48:g2?.n??null,e60:g1&&!g1.ok?g1.base:0,e48:g2&&!g2.ok?g2.base:0,total:m.c,notas:"",criado:Date.now(),medido:Date.now(),post:m.p});toast("Adicionado em Vídeos para dublar")}}
   else if(a==="editapto")editarApto(S.aptos[id]);
   else if(a==="abrirapto")editarItemApto(S.aptoitens[id]);
   else if(a==="aptook"){const x=S.aptoitens[id];patch("aptoitens",id,{feito:!x.feito});if(!x.feito)x.valor==null?toast(x.tipo==="comprar"?"Comprado. Quanto custou?":"Feito. Teve algum custo?",()=>editarItemApto(S.aptoitens[id],true),"Colocar valor"):toast(`${x.tipo==="comprar"?"Comprado":"Feito"}. ${real(x.valor)} somado nos gastos`,()=>patch("aptoitens",id,{feito:false}))}
@@ -574,7 +576,7 @@ function editarVideo(o){
   f.onsubmit=e=>{e.preventDefault();const link=f.link.value.trim()?urlOk(f.link.value.trim()):"";if(f.link.value.trim()&&!link)return toast("Este link não parece certo. Copie de novo do YouTube.");
     const r={};for(const k of["v60","v48","total"]){r[k]=lerNum(f[k].value);if(Number.isNaN(r[k])){f[k].focus();return toast("Não entendi o número. Escreva como 12500 ou 12,5 mil.")}if(r[k]!=null)r[k]=Math.round(r[k])}
     const titulo=f.titulo.value.trim()||(link?"Vídeo sem título":"");if(!titulo)return toast("Cole o link ou escreva o título.");
-    const mudou=nova||["v60","v48","total"].some(k=>r[k]!==t[k]);put("videos",{...t,link,titulo,canal:f.canal.value.trim(),...r,notas:f.notas.value,medido:mudou?Date.now():t.medido,post:achado?.p||(link===t.link&&t.post)||null,e60:r.v60===t.v60?t.e60||0:0,e48:r.v48===t.v48?t.e48||0:0});fechar();toast("Vídeo salvo")};
+    const mudou=nova||["v60","v48","total"].some(k=>r[k]!==t[k]);put("videos",{...t,link,titulo,canal:f.canal.value.trim(),...r,notas:f.notas.value,medido:mudou?Date.now():t.medido,post:achado?.p||(link===t.link&&t.post)||null,dur:achado?achado.s:link===t.link?t.dur??null:null,semPost:link===t.link&&!!t.semPost,e60:r.v60===t.v60?t.e60||0:0,e48:r.v48===t.v48?t.e48||0:0});fechar();toast("Vídeo salvo");completarLista()};
 }
 function editarApto(o){
   const nova=!o,t=o||{id:novoId(),nome:"",avaliado:null,compra:null,criado:Date.now()};
@@ -636,7 +638,7 @@ async function gravarTudo(docs){for(const[k,o]of docs){const c=k.split("/")[0];i
 
 /* início */
 function telaEntrar(msg,bt="Entrar com Google",ac){pronto=false;$("#app").className="";$("#app").innerHTML=`<div class="entrar"><h1>Agenda</h1><p>${esc(msg)}</p>${ac?`<button class="bt pri" id="ent">${bt}</button>`:""}</div>`;if(ac)$("#ent").onclick=ac}
-function mostrar(){pronto=true;desenhar();setTimeout(perguntar,300);setTimeout(medirTudo,1500)}
+function mostrar(){pronto=true;desenhar();setTimeout(perguntar,300);setTimeout(medirTudo,1500);setTimeout(completarLista,600)}
 
 /* ---------- YouTube: medições e vídeos em tendência ----------
    A API só informa o total de views. O site mede de tempos em tempos e calcula o ganho pela diferença. */
@@ -651,6 +653,7 @@ async function yt(rec,par){
 }
 const durSeg=d=>{const m=String(d||"").match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)||[];return(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)};
 const durTxt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${z}`:`${m}:${z}`};
+const durLonga=s=>{const m=Math.max(1,Math.round(s/60)),h=Math.floor(m/60);return h?h+" h"+(m%60?` ${m%60} min`:""):m+" min"};
 const lerVideo=x=>{return{id:x.id,t:x.snippet.title,p:Date.parse(x.snippet.publishedAt),c:x.statistics?.viewCount==null?null:+x.statistics.viewCount,s:durSeg(x.contentDetails?.duration),ja:"ja"in(x.localizations||{})||(x.snippet.localized?.title!==x.snippet.title&&/[\u3040-\u30ff]/.test(x.snippet.localized?.title||"")&&!/[\u3040-\u30ff]/.test(x.snippet.title)),canal:x.snippet.channelTitle,fut:x.snippet.liveBroadcastContent==="upcoming"}};
 async function videosYt(ids){const r=[];for(let i=0;i<ids.length;i+=50)r.push(...((await yt("videos",{part:"snippet,statistics,contentDetails,localizations",id:ids.slice(i,i+50).join(","),maxResults:50,hl:"ja"})).items||[]).map(lerVideo));return r.filter(v=>!v.fut)}
 const videoYt=async id=>(await videosYt([id]))[0];
@@ -696,6 +699,14 @@ async function acharCanal(c){
   let h=(c.url.match(/\/(@[^/?#]+)/)||[])[1];if(!h)return"";try{h=decodeURIComponent(h)}catch{}
   return(await yt("channels",{part:"id",forHandle:h})).items?.[0]?.id||"";
 }
+/* uma vez por vídeo: busca a data de postagem e a duração de quem está na lista sem isso */
+let completando=false;
+async function completarLista(){
+  const l=Object.values(S.videos).filter(v=>ytId(v.link)&&(!v.post||v.dur==null)&&!v.semPost);if(!l.length||completando||!pronto||!S.config.yt?.chave)return;
+  completando=true;
+  try{const r=await videosYt([...new Set(l.map(v=>ytId(v.link)))]);for(const v of l){const x=r.find(x=>x.id===ytId(v.link));patch("videos",v.id,x?{post:x.p,dur:x.s,...(v.total==null&&x.c!=null?{total:x.c}:{})}:{semPost:true})}}catch(e){console.warn(e)}
+  completando=false;
+}
 async function medirTudo(agora){
   if(medindo){if(agora===true)repetir=true;return}
   if(!pronto||!S.config.yt?.chave)return;
@@ -709,9 +720,7 @@ async function medirTudo(agora){
       const ids=((await yt("playlistItems",{part:"contentDetails",playlistId:"UU"+id.slice(2),maxResults:50})).items||[]).map(x=>x.contentDetails.videoId).filter(i=>!lista.has(i));
       guardarMedida(id,{nome:c.nome,url:c.url},ids.length?await videosYt(ids):[]);
     }
-    /* uma vez só: completa a data de postagem de quem está na lista sem ela */
-    const semData=Object.values(S.videos).filter(v=>ytId(v.link)&&!v.post&&!v.semPost);
-    if(semData.length){const r=await videosYt([...new Set(semData.map(v=>ytId(v.link)))]);for(const v of semData){const x=r.find(x=>x.id===ytId(v.link));patch("videos",v.id,x?{post:x.p,...(v.total==null&&x.c!=null?{total:x.c}:{})}:{semPost:true})}}
+    await completarLista();
     Object.keys(S.medidas).filter(k=>!vivos.has(k)).forEach(k=>del("medidas",k));
     if(sem.length)erroYt=`Sem link do canal que funcione: ${sem.join(", ")}. Coloque em Editar, na página do canal.`;
   }catch(e){erroYt=e.message;tentar=Date.now()+CADA}
